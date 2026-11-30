@@ -183,18 +183,15 @@ class TestLambdaFunction(unittest.TestCase):
         self.assertEqual(0, len(metrics))
 
     @patch("ingest_metric_collector.boto3.client")
-    def test_get_stepfunction_metrics_should_throw_an_error_if(self, mock_boto_client):
+    def test_get_stepfunction_metrics_should_return_metrics_when_mapper_output_is_missing(self, mock_boto_client):
         cases = [
-            ("no 'TaskStateExited' events are present",
-             "Task 'Get metadata and update Files table' not found in list of events with the status 'TaskStateExited'"),
-            ("no 'TaskStateExited' events with the expected Mapper lambda name",
-             f"Task 'Get metadata and update Files table' not found in list of events with the status 'TaskStateExited'"),
-            ("no Napper lambda Output Exists", "Mapper Lambda Task exited but produced no output.")
+            "no 'TaskStateExited' events are present",
+            "no 'TaskStateExited' events with the expected Mapper lambda name",
+            "the Mapper lambda output is missing",
         ]
 
-        for case_no, (state, exception_msg) in enumerate(cases):
-            # subTest keeps the loop running even if an assertion fails
-            with self.subTest(msg=state, expected="Exception: " + exception_msg):
+        for case_no, state in enumerate(cases):
+            with self.subTest(msg=state):
                 mock_sfn = MagicMock()
                 state_machine_mock = MagicMock()
                 state_machine_mock.paginate.return_value = [
@@ -243,10 +240,19 @@ class TestLambdaFunction(unittest.TestCase):
                 mock_sfn.list_executions.return_value = {"executions": executions_list}
                 mock_boto_client.return_value = mock_sfn
 
-                with self.assertRaises(Exception) as e:
-                    ingest_metric_collector.get_stepfunction_metrics("test-dr2", SOURCE_SYSTEMS,
-                                                                     MAPPER_LAMBDA_STATE_NAME)
-                self.assertEqual(exception_msg, str(e.exception))
+                metrics = ingest_metric_collector.get_stepfunction_metrics("test-dr2", SOURCE_SYSTEMS,
+                                                                           MAPPER_LAMBDA_STATE_NAME)
+                expected_metrics = [generate_metrics(value=1)]
+                expected_metrics.extend(
+                    generate_metrics(value=int(ss == "TDR"), source_system=ss)
+                    for ss in self.expected_source_systems
+                )
+                expected_metrics.extend(
+                    generate_metrics(metric_name=metric_name, source_system=ss)
+                    for metric_name in ("AssetCount", "Bytes")
+                    for ss in self.expected_source_systems
+                )
+                self.assertEqual(expected_metrics, metrics)
 
     @patch("ingest_metric_collector.boto3.client")
     def test_get_flow_control_metrics_should_return_zero_when_no_items_in_queue(self, mock_boto_client):

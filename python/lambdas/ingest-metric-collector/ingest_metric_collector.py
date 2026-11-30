@@ -93,14 +93,6 @@ def get_stepfunction_metrics(resources_prefix, source_systems, sfn_state_with_ou
                                 total_assets_count_per_ss[ss] += int(output_dict["totalAssetCount"])
                                 total_bytes_per_ss[ss] += int(output_dict["totalFileBytes"])
 
-                                break
-                            else:
-                                raise Exception("Mapper Lambda Task exited but produced no output.")
-
-                    else:
-                        raise Exception(
-                            f"Task '{sfn_state_with_output}' not found in list of events with the status 'TaskStateExited'")
-
             for ss, count in total_assets_count_per_ss.items():
                 metric_data.append(
                     {
