@@ -2,7 +2,7 @@ import sbt._
 object Dependencies {
   lazy val logbackVersion = "2.26.1"
   lazy val pureConfigVersion = "0.17.11"
-  lazy val daAwsClientsVersion = "0.1.166"
+  lazy val daAwsClientsVersion = "0.1.167"
   private val fs2Version = "3.14.0"
   private val sttpVersion = "4.1.0"
   private val circeVersion = "0.14.17"
