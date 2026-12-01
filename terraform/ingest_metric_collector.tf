@@ -3,9 +3,11 @@ locals {
   ingest_metric_collector_lambda_name = "${local.environment}-dr2-${local.ingest_metric_collector_lambda_key}"
   invocation_event_rule_name          = "${local.environment}-dr2-${local.ingest_metric_collector_lambda_key}-invocation-rule"
   cloudwatch_event_target_lambda      = "${local.environment}-dr2-${local.ingest_metric_collector_lambda_key}-lambda-target"
+  ingest_metric_collector_count       = local.environment == "prod" ? 1 : 0
 }
 
 module "dr2_ingest_metric_collector_lambda" {
+  count           = local.ingest_metric_collector_count
   source          = "git::https://github.com/nationalarchives/da-terraform-modules//lambda"
   description     = "A lambda function to collect ingest metrics"
   function_name   = local.ingest_metric_collector_lambda_name
@@ -37,21 +39,44 @@ module "dr2_ingest_metric_collector_lambda" {
 }
 
 resource "aws_cloudwatch_event_rule" "fire_event_every_minute" {
+  count               = local.ingest_metric_collector_count
   name                = local.invocation_event_rule_name
   description         = "triggers the lambda every minute"
   schedule_expression = "rate(1 minute)"
 }
 
 resource "aws_cloudwatch_event_target" "lambda_trigger" {
-  rule      = aws_cloudwatch_event_rule.fire_event_every_minute.name
+  count     = local.ingest_metric_collector_count
+  rule      = aws_cloudwatch_event_rule.fire_event_every_minute[count.index].name
   target_id = local.cloudwatch_event_target_lambda
-  arn       = module.dr2_ingest_metric_collector_lambda.lambda_arn
+  arn       = module.dr2_ingest_metric_collector_lambda[count.index].lambda_arn
 }
 
 resource "aws_lambda_permission" "allow_eventbridge" {
+  count         = local.ingest_metric_collector_count
   statement_id  = "AllowExecutionFromEventBridge"
   action        = "lambda:InvokeFunction"
   function_name = local.ingest_metric_collector_lambda_name
   principal     = "events.amazonaws.com"
-  source_arn    = aws_cloudwatch_event_rule.fire_event_every_minute.arn
+  source_arn    = aws_cloudwatch_event_rule.fire_event_every_minute[count.index].arn
+}
+
+moved {
+  from = aws_lambda_permission.allow_eventbridge
+  to   = aws_lambda_permission.allow_eventbridge[0]
+}
+
+moved {
+  from = aws_cloudwatch_event_target.lambda_trigger
+  to   = aws_cloudwatch_event_target.lambda_trigger[0]
+}
+
+moved {
+  from = aws_cloudwatch_event_rule.fire_event_every_minute
+  to   = aws_cloudwatch_event_rule.fire_event_every_minute[0]
+}
+
+moved {
+  from = module.dr2_ingest_metric_collector_lambda
+  to   = module.dr2_ingest_metric_collector_lambda[0]
 }
