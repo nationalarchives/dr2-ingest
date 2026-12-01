@@ -11,7 +11,7 @@ import sttp.capabilities
 import sttp.capabilities.fs2.Fs2Streams
 import uk.gov.nationalarchives.DASQSClient
 import uk.gov.nationalarchives.DASQSClient.FifoQueueConfiguration
-import uk.gov.nationalarchives.dp.client.Entities.Entity
+import uk.gov.nationalarchives.dp.client.Entities.{Entity, FullAsset}
 import uk.gov.nationalarchives.dp.client.EntityClient.{EntitiesUpdated, Identifier, StandardEntityMetadata}
 import uk.gov.nationalarchives.dp.client.{Client, DataProcessor, Entities, EntityClient}
 import uk.gov.nationalarchives.custodialcopyqueuecreator.Lambda.*
@@ -109,3 +109,5 @@ object Utils:
     override def bitstreamForAsset(entityRef: java.util.UUID): IO[Seq[BitStreamInfo]] = IO.stub
 
     override def getAllAssetIds(maxConcurrency: Int): fs2.Stream[IO, UUID] = fs2.Stream.empty
+
+    override def getFullAsset(ioRef: UUID): IO[FullAsset] = IO.stub
