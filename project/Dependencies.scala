@@ -11,7 +11,7 @@ object Dependencies {
   private lazy val scalaTestVersion = "3.2.20"
   private lazy val nettyVersion = "4.2.19.Final"
   private lazy val jacksonVersion = "3.2.4"
-  private lazy val httpcoreVersion = "5.4.4"
+  private lazy val httpcoreVersion = "5.5"
 
   lazy val awsCrt = "software.amazon.awssdk.crt" % "aws-crt" % "0.48.5"
   lazy val awsLambda = "com.amazonaws" % "aws-java-sdk-lambda" % awsLibraryVersion
