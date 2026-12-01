@@ -11,7 +11,7 @@ import sttp.capabilities
 import sttp.capabilities.fs2.Fs2Streams
 import uk.gov.nationalarchives.DADynamoDBClient
 import uk.gov.nationalarchives.dp.client.Client.{BitStreamInfo, Fixity}
-import uk.gov.nationalarchives.dp.client.Entities.{Entity, IdentifierResponse}
+import uk.gov.nationalarchives.dp.client.Entities.{Entity, FullAsset, IdentifierResponse}
 import uk.gov.nationalarchives.dp.client.EntityClient.EntityType.InformationObject
 import uk.gov.nationalarchives.dp.client.EntityClient.GenerationType.Original
 import uk.gov.nationalarchives.dp.client.EntityClient.{AddEntityRequest, EntitiesUpdated, EntityType, Generation, UpdateEntityRequest, Identifier as PreservicaIdentifier}
@@ -122,6 +122,8 @@ object ExternalServicesTestUtils extends AnyFlatSpec with TableDrivenPropertyChe
       def bitstreamForAsset(entityRef: java.util.UUID): cats.effect.IO[Seq[uk.gov.nationalarchives.dp.client.Client.BitStreamInfo]] = IO.stub
 
       def getAllAssetIds(maxConcurrency: Int): fs2.Stream[cats.effect.IO, java.util.UUID] = fs2.Stream.empty
+
+      override def getFullAsset(ioRef: UUID): IO[FullAsset] = IO.stub
     }
 
   def entity(title: Option[String] = None): Entity = Entity(

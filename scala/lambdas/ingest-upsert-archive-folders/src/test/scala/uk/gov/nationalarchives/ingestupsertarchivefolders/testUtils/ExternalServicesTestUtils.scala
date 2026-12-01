@@ -11,7 +11,7 @@ import org.scanamo.request.RequestCondition
 import software.amazon.awssdk.services.dynamodb.model.{BatchWriteItemResponse, ResourceNotFoundException}
 import sttp.capabilities
 import sttp.capabilities.fs2.Fs2Streams
-import uk.gov.nationalarchives.dp.client.Entities.{Entity, IdentifierResponse}
+import uk.gov.nationalarchives.dp.client.Entities.{Entity, FullAsset, IdentifierResponse}
 import uk.gov.nationalarchives.dp.client.EntityClient.EntityType.*
 import uk.gov.nationalarchives.dp.client.EntityClient.SecurityTag.*
 import uk.gov.nationalarchives.dp.client.EntityClient.{AddEntityRequest, EntitiesUpdated, EntityType, Identifier, UpdateEntityRequest, Identifier as PreservicaIdentifier}
@@ -140,6 +140,8 @@ class ExternalServicesTestUtils extends AnyFlatSpec with BeforeAndAfterEach with
       def bitstreamForAsset(entityRef: java.util.UUID): cats.effect.IO[Seq[uk.gov.nationalarchives.dp.client.Client.BitStreamInfo]] = IO.stub
 
       def getAllAssetIds(maxConcurrency: Int): fs2.Stream[cats.effect.IO, java.util.UUID] = fs2.Stream.empty
+
+      override def getFullAsset(ioRef: UUID): IO[FullAsset] = IO.stub
     }
 
   private def identifierResponses(entity: Entity, existing: List[EntityWithIdentifiers]) = {
