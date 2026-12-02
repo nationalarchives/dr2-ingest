@@ -59,7 +59,6 @@ object Dependencies {
   lazy val ssmClient = "uk.gov.nationalarchives" %% "da-ssm-client" % daAwsClientsVersion
   lazy val snsClient = "uk.gov.nationalarchives" %% "da-sns-client" % daAwsClientsVersion
   lazy val secretsManagerClient = "uk.gov.nationalarchives" %% "da-secretsmanager-client" % daAwsClientsVersion
-  lazy val sttpClient = "com.softwaremill.sttp.client4" %% "core" % sttpVersion
   lazy val sttpClientFs2 = "com.softwaremill.sttp.client4" %% "fs2" % sttpVersion
   lazy val sttpCirce = "com.softwaremill.sttp.client4" %% "circe" % sttpVersion
   lazy val typeSafeConfig = "com.typesafe" % "config" % "1.4.10"
