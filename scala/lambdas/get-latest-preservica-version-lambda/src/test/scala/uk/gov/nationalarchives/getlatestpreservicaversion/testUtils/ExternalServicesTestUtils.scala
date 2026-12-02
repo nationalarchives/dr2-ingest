@@ -11,7 +11,7 @@ import software.amazon.awssdk.services.eventbridge.model.PutEventsResponse
 import sttp.capabilities
 import sttp.capabilities.fs2.Fs2Streams
 import uk.gov.nationalarchives.dp.client.Client.BitStreamInfo
-import uk.gov.nationalarchives.dp.client.Entities.Entity
+import uk.gov.nationalarchives.dp.client.Entities.{Entity, FullAsset}
 import uk.gov.nationalarchives.{DADynamoDBClient, DAEventBridgeClient}
 import uk.gov.nationalarchives.dp.client.{Client, DataProcessor, Entities, EntityClient}
 import uk.gov.nationalarchives.dp.client.EntityClient.{EntitiesUpdated, Identifier}
@@ -80,6 +80,8 @@ object ExternalServicesTestUtils:
     override def bitstreamForAsset(entityRef: java.util.UUID): IO[Seq[BitStreamInfo]] = IO.stub
 
     override def getAllAssetIds(maxConcurrency: Int): fs2.Stream[IO, UUID] = fs2.Stream.empty
+
+    override def getFullAsset(ioRef: UUID): IO[FullAsset] = IO.stub
   }
 
   def eventBridgeClient(ref: Ref[IO, List[String]], errors: Option[Errors]): DAEventBridgeClient[IO] = new DAEventBridgeClient[IO] {

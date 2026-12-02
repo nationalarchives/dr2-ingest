@@ -17,7 +17,7 @@ import sttp.capabilities
 import sttp.capabilities.fs2.Fs2Streams
 import uk.gov.nationalarchives.{DADynamoDBClient, DASFNClient}
 import uk.gov.nationalarchives.dp.client.Client.BitStreamInfo
-import uk.gov.nationalarchives.dp.client.Entities.{Entity, IdentifierResponse}
+import uk.gov.nationalarchives.dp.client.Entities.{Entity, FullAsset, IdentifierResponse}
 import uk.gov.nationalarchives.dp.client.EntityClient.{AddEntityRequest, EntitiesUpdated, EntityType, Identifier, UpdateEntityRequest, Identifier as PreservicaIdentifier}
 import uk.gov.nationalarchives.dp.client.EntityClient.SecurityTag.*
 import uk.gov.nationalarchives.dp.client.EntityClient.EntityType.*
@@ -173,9 +173,11 @@ class ExternalServicesTestUtils extends AnyFlatSpec with EitherValues {
       override def entitiesUpdatedSince(sinceDateTime: ZonedDateTime, startEntry: Int, maxEntries: Int, potentialEndDate: Option[ZonedDateTime]): IO[EntitiesUpdated] =
         notImplemented
 
-      override def bitstreamForAsset(entityRef: java.util.UUID): IO[Seq[BitStreamInfo]] = IO.stub
+      override def bitstreamForAsset(entityRef: UUID): IO[Seq[BitStreamInfo]] = IO.stub
 
       override def getAllAssetIds(maxConcurrency: Int): fs2.Stream[IO, UUID] = fs2.Stream.empty
+
+      override def getFullAsset(ioRef: UUID): IO[FullAsset] = IO.stub
     }
 
   val sqsEvent: SQSEvent = {
