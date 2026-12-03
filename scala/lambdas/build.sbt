@@ -248,7 +248,6 @@ lazy val entityEventGenerator = (project in file("entity-event-generator-lambda"
       dynamoClient,
       preservicaClient,
       snsClient,
-      sttpClient,
       typeSafeConfig
     )
   )
