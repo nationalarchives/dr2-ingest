@@ -1,0 +1,48 @@
+locals {
+  pause_ingest_key = "pause-ingest"
+  pause_ingest     = "${local.environment}-dr2-${local.pause_ingest_key}"
+}
+module "pause_ingest_lambda" {
+  source        = "git::https://github.com/nationalarchives/da-terraform-modules//lambda"
+  function_name = local.pause_ingest
+  handler       = "pause_ingest.lambda_handler"
+  policies = {
+    "${local.pause_ingest}-policy" : templatefile("${path.module}/templates/iam_policy/pause_ingest_lambda_policy.json.tpl", {
+      account_number = data.aws_caller_identity.current.account_id
+      environment    = local.environment
+      lambda_name    = local.pause_ingest
+    })
+  }
+  s3_bucket       = var.code_deploy_bucket
+  s3_key          = "${var.lambda_code_version}/${local.pause_ingest_key}"
+  timeout_seconds = 10
+  memory_size     = var.python_lambda.memory_size
+  runtime         = var.python_lambda.runtime
+  architecture    = var.architecture_arm64
+  tags            = {}
+  lambda_invoke_permissions = {
+    "events.amazonaws.com" = module.pause_ingest_checker_cloudwatch_event.event_arn
+  }
+  plaintext_env_vars = {
+    TRIGGER_ARNS = jsonencode([
+      var.aggregation_sqs_arns.ad_hoc,
+      var.aggregation_sqs_arns.court_document,
+      var.aggregation_sqs_arns.dri,
+      var.aggregation_sqs_arns.tdr,
+      module.ingest_find_existing_asset_queue.sqs_arn
+    ])
+    ENVIRONMENT = local.environment
+  }
+  vpc_config = {
+    subnet_ids         = var.vpc.private_subnets
+    security_group_ids = [var.outbound_https_to_any_ip_security_group_id, var.https_to_vpc_endpoints_security_group_id] # Needs: EventBridge, AWS Lambda API and SSM Parameter Store.
+  }
+}
+
+module "pause_ingest_checker_cloudwatch_event" {
+  source                  = "git::https://github.com/nationalarchives/da-terraform-modules//cloudwatch_events"
+  rule_name               = "${local.environment}-dr2-pause-ingest-event-schedule"
+  schedule                = "cron(0 7-18 ? * MON-FRI *)"
+  lambda_event_target_arn = "arn:aws:lambda:eu-west-2:${data.aws_caller_identity.current.account_id}:function:${local.pause_ingest}"
+}
+
