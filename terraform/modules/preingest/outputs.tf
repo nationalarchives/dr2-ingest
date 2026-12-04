@@ -25,3 +25,7 @@ output "preingest_sfn_arn" {
 output "importer_lambda_role_arn" {
   value = module.dr2_importer_lambda.lambda_role_arn
 }
+
+output "source_name" {
+  value = var.source_name
+}

@@ -1,5 +1,5 @@
 locals {
-  tna_to_preservica_role_name = "${local.environment}-tna-to-preservica-ingest-s3-${local.preservica_tenant}"
+  tna_to_preservica_role_name = "${local.environment}-tna-to-preservica-ingest-s3-${var.preservica.tenant}"
 }
 module "copy_tna_to_preservica_role" {
   source = "git::https://github.com/nationalarchives/da-terraform-modules//iam_role"
@@ -17,10 +17,10 @@ module "copy_tna_to_preservica_role" {
 
 module "copy_tna_to_preservica_policy" {
   source = "git::https://github.com/nationalarchives/da-terraform-modules//iam_policy"
-  name   = "${local.environment}-tna-to-preservica-ingest-s3-${local.preservica_tenant}-policy"
+  name   = "${local.environment}-tna-to-preservica-ingest-s3-${var.preservica.tenant}-policy"
   policy_string = templatefile("./templates/iam_policy/tna_to_preservica_copy.json.tpl", {
     account_id            = data.aws_caller_identity.current.account_id
-    preservica_tenant     = local.preservica_tenant
+    preservica_tenant     = var.preservica.tenant
     raw_cache_bucket_name = local.ingest_raw_cache_bucket_name
   })
 }

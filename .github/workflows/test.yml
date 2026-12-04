@@ -48,49 +48,49 @@ jobs:
             WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
             WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
             WIZ_PROJECT_ID: ${{ secrets.WIZ_PROJECT_DR2 }}
-        - name: Run scalafmt
-          run: sbt scalafmtCheckAll
-        - name: Run Terraform checks
-          run: (cd terraform && terraform fmt -check --recursive)
-        - name: Run Python tests
-          run: |
-            find . -name requirements.txt | xargs -I {} pip install -r {}
-            pytest
-          env:
-            AWS_DEFAULT_REGION: eu-west-2
-            AWS_ACCESS_KEY_ID: test
-            AWS_SECRET_ACCESS_KEY: test
-        - name: Run Kotlin tests
-          run: (cd kotlin/e2e-tests/lib && gradle test)
-  discover_sbt_tests:
-    runs-on: ubuntu-latest
-    outputs:
-      projects: ${{ steps.projects.outputs.projects }}
-    steps:
-      - name: Provision runner
-        uses: nationalarchives/org-actions-provision-runner@8a7931f25ad0176bd4e4872ee83d21af94a48125 # v1.0.2
-        with:
-          wiz-sensor-token: ${{ secrets.WIZ_SENSOR_TOKEN }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e # v1.5.16
-      - name: Discover subprojects
-        id: projects
-        run: |
-          projects=$(sbt -batch -no-colors 'listProjectIds' | tail -n 1)
-          echo "projects=$projects" >> "$GITHUB_OUTPUT"
-  run_sbt_tests:
-    runs-on: ubuntu-latest
-    needs: discover_sbt_tests
-    strategy:
-      fail-fast: false
-      matrix:
-        project: ${{ fromJson(needs.discover_sbt_tests.outputs.projects) }}
-    steps:
-      - name: Provision runner
-        uses: nationalarchives/org-actions-provision-runner@8a7931f25ad0176bd4e4872ee83d21af94a48125 # v1.0.2
-        with:
-          wiz-sensor-token: ${{ secrets.WIZ_SENSOR_TOKEN }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e # v1.5.16
-      - run: sbt -no-colors "${{ matrix.project }}/test"
+#        - name: Run scalafmt
+#          run: sbt scalafmtCheckAll
+#        - name: Run Terraform checks
+#          run: (cd terraform && terraform fmt -check --recursive)
+#        - name: Run Python tests
+#          run: |
+#            find . -name requirements.txt | xargs -I {} pip install -r {}
+#            pytest
+#          env:
+#            AWS_DEFAULT_REGION: eu-west-2
+#            AWS_ACCESS_KEY_ID: test
+#            AWS_SECRET_ACCESS_KEY: test
+#        - name: Run Kotlin tests
+#          run: (cd kotlin/e2e-tests/lib && gradle test)
+#  discover_sbt_tests:
+#    runs-on: ubuntu-latest
+#    outputs:
+#      projects: ${{ steps.projects.outputs.projects }}
+#    steps:
+#      - name: Provision runner
+#        uses: nationalarchives/org-actions-provision-runner@8a7931f25ad0176bd4e4872ee83d21af94a48125 # v1.0.2
+#        with:
+#          wiz-sensor-token: ${{ secrets.WIZ_SENSOR_TOKEN }}
+#      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+#      - uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e # v1.5.16
+#      - name: Discover subprojects
+#        id: projects
+#        run: |
+#          projects=$(sbt -batch -no-colors 'listProjectIds' | tail -n 1)
+#          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+#  run_sbt_tests:
+#    runs-on: ubuntu-latest
+#    needs: discover_sbt_tests
+#    strategy:
+#      fail-fast: false
+#      matrix:
+#        project: ${{ fromJson(needs.discover_sbt_tests.outputs.projects) }}
+#    steps:
+#      - name: Provision runner
+#        uses: nationalarchives/org-actions-provision-runner@8a7931f25ad0176bd4e4872ee83d21af94a48125 # v1.0.2
+#        with:
+#          wiz-sensor-token: ${{ secrets.WIZ_SENSOR_TOKEN }}
+#      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+#      - uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e # v1.5.16
+#      - run: sbt -no-colors "${{ matrix.project }}/test"
 

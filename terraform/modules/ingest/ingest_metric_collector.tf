@@ -12,10 +12,10 @@ module "dr2_ingest_metric_collector_lambda" {
   description     = "A lambda function to collect ingest metrics"
   function_name   = local.ingest_metric_collector_lambda_name
   handler         = "ingest_metric_collector.lambda_handler"
-  timeout_seconds = local.python_timeout_seconds
-  runtime         = local.python_runtime
-  architecture    = local.architecture_arm64
-  s3_bucket       = local.code_deploy_bucket
+  timeout_seconds = var.python_lambda.timeout_seconds
+  runtime         = var.python_lambda.runtime
+  architecture    = var.architecture_arm64
+  s3_bucket       = var.code_deploy_bucket
   s3_key          = "${var.lambda_code_version}/${local.ingest_metric_collector_lambda_key}"
   policies = {
     "${local.ingest_metric_collector_lambda_name}-policy" = templatefile("./templates/iam_policy/ingest_metric_collection_lambda_policy.json.tpl", {
@@ -26,12 +26,12 @@ module "dr2_ingest_metric_collector_lambda" {
     })
   }
   plaintext_env_vars = {
-    SOURCE_SYSTEMS           = jsonencode(local.source_systems)
+    SOURCE_SYSTEMS           = jsonencode(var.source_systems.ss_uppercased)
     MAPPER_LAMBDA_STATE_NAME = local.ingest_step_function_mapper_lambda_state_name
   }
   vpc_config = {
-    subnet_ids         = module.vpc.private_subnets
-    security_group_ids = [module.outbound_https_to_any_ip_sg.security_group_id, module.https_to_vpc_endpoints_security_group.security_group_id] # Needs: Step Functions, DynamoDB and CloudWatch Metrics.
+    subnet_ids         = var.vpc.private_subnets
+    security_group_ids = [var.outbound_https_to_any_ip_security_group_id, var.https_to_vpc_endpoints_security_group_id] # Needs: Step Functions, DynamoDB and CloudWatch Metrics.
   }
   tags = {
     Name = local.ingest_metric_collector_lambda_name
