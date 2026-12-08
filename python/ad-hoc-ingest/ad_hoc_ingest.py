@@ -4,6 +4,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 import pandas
 import pandas as pd
@@ -16,7 +17,7 @@ import discovery_client
 import message_printer as mp
 import metadata_creator
 import version_check
-from ingest_config import aws_config
+from ingest_config import aws_config, field_mapping
 
 
 def validate_arguments(args):
@@ -112,10 +113,11 @@ def write_intermediate_csv(args, data_set, is_upstream_valid, description_overri
         writer = csv.DictWriter(intermediate_metadata_csv, fieldnames, quoting=csv.QUOTE_ALL)
         writer.writeheader()
         total = len(data_set)
+        cat_ref_ids = {x: str(uuid4()) for x in set(data_set[field_mapping(args.source_system).catalogue_reference_field].tolist())}
         for counter, row in data_set.iterrows():
             row_count += 1
             try:
-                metadata_dict = metadata_creator.create_intermediate_metadata_dict(description_override, row, args)
+                metadata_dict = metadata_creator.create_intermediate_metadata_dict(description_override, row, args, cat_ref_ids)
                 writer.writerow(metadata_dict)
                 if row_count % 100 == 0:
                     intermediate_metadata_csv.flush()
