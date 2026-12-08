@@ -18,7 +18,7 @@ module "pause_preservica_activity_lambda" {
   }
   s3_bucket       = local.code_deploy_bucket
   s3_key          = "${var.lambda_code_version}/${local.pause_preservica_activity_key}"
-  timeout_seconds = 10
+  timeout_seconds = 60
   memory_size     = local.python_lambda_memory_size
   runtime         = local.python_runtime
   architecture    = local.architecture_arm64
