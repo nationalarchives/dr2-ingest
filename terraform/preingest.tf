@@ -89,11 +89,11 @@ module "preingest" {
   source   = "./modules/preingest"
   for_each = local.preingest_sources
 
-  aggregator_secondary_grouping_window_seconds = try(each.value.aggregator_secondary_grouping_window_seconds, 180)
-  bucket_kms_arn                               = try(each.value.bucket_kms_arn, null)
+  aggregator_secondary_grouping_window_seconds = lookup(each.value, "aggregator_secondary_grouping_window_seconds", 180)
+  bucket_kms_arn                               = lookup(each.value, "bucket_kms_arn", null)
   code_deploy_bucket                           = "mgmt-dp-code-deploy"
   copy_source_bucket_arn                       = each.value.copy_source_bucket_arn
-  delete_from_source                           = try(each.value.delete_from_source, false)
+  delete_from_source                           = lookup(each.value, "delete_from_source", false)
   environment                                  = local.environment
   general_notifications_channel_id             = local.general_notifications_channel_id
   importer_lambda                              = lookup(each.value, "importer_lambda", {})
@@ -108,7 +108,7 @@ module "preingest" {
   ingest_step_function_name    = local.ingest_step_function_name
   lambda_code_version          = var.lambda_code_version
   notifications_topic_arn      = module.dr2_notifications_sns.sns_arn
-  package_builder_lambda = try(each.value.package_builder_lambda, {
+  package_builder_lambda = lookup(each.value, "package_builder_lambda", {
     handler = "uk.gov.nationalarchives.preingesttdrpackagebuilder.Lambda::handleRequest"
   })
   private_security_group_ids = [
@@ -118,8 +118,8 @@ module "preingest" {
   ]
   private_subnet_ids        = module.vpc.private_subnets
   slack_api_destination_arn = module.eventbridge_alarm_notifications_destination.api_destination_arn
-  sns_topic_subscription    = try(each.value.sns_topic_subscription, null)
-  source_name               = coalesce(try(each.value.source_name, null), each.key)
+  sns_topic_subscription    = lookup(each.value, "sns_topic_subscription", null)
+  source_name               = coalesce(lookup(each.value, "source_name", null), each.key)
   vpc = {
     arn = module.vpc.vpc.arn
     id  = module.vpc.vpc.id
