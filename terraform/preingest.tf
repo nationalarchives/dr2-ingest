@@ -28,14 +28,16 @@ locals {
     dri = {
       copy_source_bucket_arn = "arn:aws:s3:::${local.dri_migration_bucket_name}"
       delete_from_source     = true
-      additional_importer_lambda_policies = local.environment == "prod" ? {
-        "${local.environment}-copy-from-records-metadata" = templatefile("${path.module}/templates/iam_policy/preingest_dri_records_metadata.json.tpl", {
-          records_metadata_bucket = local.records_metadata_bucket_name
-          source_bucket           = local.dri_migration_bucket_name
-          object_store_bucket     = local.object_store_bucket_name
-        })
-      } : {}
-      additional_importer_lambda_env_vars          = local.environment == "prod" ? { RECORDS_METADATA_BUCKET = local.records_metadata_bucket_name } : {}
+      importer_lambda = {
+        additional_lambda_policies = local.environment == "prod" ? {
+          "${local.environment}-copy-from-records-metadata" = templatefile("${path.module}/templates/iam_policy/preingest_dri_records_metadata.json.tpl", {
+            records_metadata_bucket = local.records_metadata_bucket_name
+            source_bucket           = local.dri_migration_bucket_name
+            object_store_bucket     = local.object_store_bucket_name
+          })
+        } : {}
+        additional_lambda_env_vars = local.environment == "prod" ? { RECORDS_METADATA_BUCKET = local.records_metadata_bucket_name } : {}
+      }
       aggregator_secondary_grouping_window_seconds = 600
     }
 
@@ -94,11 +96,7 @@ module "preingest" {
   delete_from_source                           = try(each.value.delete_from_source, false)
   environment                                  = local.environment
   general_notifications_channel_id             = local.general_notifications_channel_id
-  importer_lambda = merge(
-    try(each.value.importer_lambda, {}),
-    { additional_lambda_policies = try(each.value.additional_importer_lambda_policies, {}) },
-    { additional_lambda_env_vars = try(each.value.additional_importer_lambda_env_vars, {}) },
-  )
+  importer_lambda                              = lookup(each.value, "importer_lambda", {})
 
   ingest_lock = {
     group_id_gsi_name = local.ingest_lock_table_group_id_gsi_name
