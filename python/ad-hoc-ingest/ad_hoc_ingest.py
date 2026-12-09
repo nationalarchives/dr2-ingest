@@ -2,6 +2,8 @@ import csv
 import os
 import sys
 import tempfile
+import uuid
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -113,11 +115,13 @@ def write_intermediate_csv(args, data_set, is_upstream_valid, description_overri
         writer = csv.DictWriter(intermediate_metadata_csv, fieldnames, quoting=csv.QUOTE_ALL)
         writer.writeheader()
         total = len(data_set)
-        cat_ref_ids = {x: str(uuid4()) for x in set(data_set[field_mapping(args.source_system).catalogue_reference_field].tolist())}
+        cat_ref_ids = defaultdict(lambda: str(uuid4()))
         for counter, row in data_set.iterrows():
             row_count += 1
             try:
-                metadata_dict = metadata_creator.create_intermediate_metadata_dict(description_override, row, args, cat_ref_ids)
+                catalogue_ref = row[field_mapping(args.source_system).catalogue_reference_field].strip()
+                metadata_uuid = cat_ref_ids[catalogue_ref]
+                metadata_dict = metadata_creator.create_intermediate_metadata_dict(description_override, row, args, catalogue_ref, metadata_uuid)
                 writer.writerow(metadata_dict)
                 if row_count % 100 == 0:
                     intermediate_metadata_csv.flush()

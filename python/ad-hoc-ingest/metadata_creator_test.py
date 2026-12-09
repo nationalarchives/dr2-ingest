@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pandas as pd
 import metadata_creator
 from discovery_client import CollectionInfo, RecordDetails
+from ingest_config import field_mapping
 
 class Test(TestCase):
     def setUp(self):
@@ -24,6 +25,13 @@ class Test(TestCase):
     def tearDown(self):
         shutil.rmtree(self.test_dir)
 
+    def create_metadata(self, description_override, row, args=None, metadata_uuid="test-uuid"):
+        args = args or self.args
+        catalogue_ref = row[field_mapping(args.source_system).catalogue_reference_field].strip()
+        return metadata_creator.create_intermediate_metadata_dict(
+            description_override, row, args, catalogue_ref, metadata_uuid
+        )
+
     def test_create_metadata_uses_uuid_for_catalogue_reference_when_provided(self):
         row = {
             "catRef": "JS 8/3",
@@ -32,9 +40,7 @@ class Test(TestCase):
             "checksum": "checksum",
         }
 
-        metadata = metadata_creator.create_intermediate_metadata_dict(
-            True, row, self.args, {"JS 8/3": "asset-uuid"}
-        )
+        metadata = self.create_metadata(True, row, metadata_uuid="asset-uuid")
 
         self.assertEqual("asset-uuid", metadata["UUID"])
 
@@ -50,7 +56,7 @@ class Test(TestCase):
         JS 8 / 3,some_thing,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual(len(field_names), len(metadata))
             self.assertTrue(all(f in metadata for f in field_names))
 
@@ -64,7 +70,7 @@ class Test(TestCase):
         JS 8 / 3,some_thing,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual("JS 8", metadata["Series"])
             self.assertEqual("evid0001.pdf", metadata["Filename"])
             self.assertEqual("3", metadata["FileReference"])
@@ -95,9 +101,7 @@ class Test(TestCase):
             source_system="PA",
         )
 
-        metadata = metadata_creator.create_intermediate_metadata_dict(
-            False, data_set.iloc[0], pa_args, {}
-        )
+        metadata = self.create_metadata(False, data_set.iloc[0], pa_args)
 
         self.assertEqual("JS8/3", metadata["Series"])
         self.assertEqual("evid0001.pdf", metadata["Filename"])
@@ -131,9 +135,7 @@ class Test(TestCase):
         )
         row = {"calm_ref": "", "catalogue_reference": "JS8/3/2/1", "file_name": "evid0001.pdf", "checksum": "9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"}
 
-        metadata = metadata_creator.create_intermediate_metadata_dict(
-            False, row, pa_args, {}
-        )
+        metadata = self.create_metadata(False, row, pa_args)
         self.assertEqual("some_id", metadata["IAID"])
 
 
@@ -149,7 +151,7 @@ class Test(TestCase):
         JS 8/3,some_thing,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual("JS 8", metadata["Series"])
             self.assertEqual("evid0001.pdf", metadata["Filename"])
             self.assertEqual("3", metadata["FileReference"])
@@ -176,7 +178,7 @@ class Test(TestCase):
         JS 8/8,c:/abcd/evid0001.pdf,windows_absolute_path_forward_slash"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual("evid0001.pdf", metadata["Filename"])
 
     @patch("discovery_client.get_title_and_description")
@@ -189,7 +191,7 @@ class Test(TestCase):
             JS 8/3,some_thing,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual("Some title", metadata["description"])
 
 
@@ -203,7 +205,7 @@ class Test(TestCase):
             JS 8/3,some_thing,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual("TNA Ref", metadata["formerRefTNA"])
             self.assertEqual("", metadata["formerRefDept"])
 
@@ -222,7 +224,7 @@ class Test(TestCase):
         JS 8/3,duplicate_value_allowed_here,{tmp1},,another"""
         data_set = pd.read_csv(StringIO(csv_data), dtype={"checksum": str}, keep_default_na=False)
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(False, row, self.args, {})
+            metadata = self.create_metadata(False, row)
             self.assertEqual("3a16291a00172e7af139cef48d1fe2f7", metadata["checksum_md5"])
 
     @patch("discovery_client.get_title_and_description")
@@ -237,7 +239,7 @@ class Test(TestCase):
         first_row = data_set.iloc[0]
 
         with self.assertRaises(Exception) as e:
-            metadata_creator.create_intermediate_metadata_dict(False, first_row, self.args, {})
+            self.create_metadata(False, first_row)
 
         self.assertEqual("Title and Description both are empty for 'someTestCatRef', unable to proceed with this record", str(e.exception))
 
@@ -249,7 +251,7 @@ class Test(TestCase):
         """)
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(True, row, self.args, {})
+            metadata = self.create_metadata(True, row)
             mock_title_and_description.assert_not_called()
             self.assertEqual("E 31", metadata["Series"])
             self.assertEqual("E31-2-1_0147.tif", metadata["Filename"])
@@ -269,11 +271,16 @@ class Test(TestCase):
             "",An amazing description,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(True, row,
-                                                                          SimpleNamespace(environment="test",
-                                                                                          input="/home/users/input-file.csv",
-                                                                                          asset_source="Surrogate",
-                                                                                          source_system="ADHOC"), {})
+            metadata = self.create_metadata(
+                True,
+                row,
+                SimpleNamespace(
+                    environment="test",
+                    input="/home/users/input-file.csv",
+                    asset_source="Surrogate",
+                    source_system="ADHOC",
+                ),
+            )
             mock_title_and_description.assert_not_called()
             self.assertEqual("Surrogate", metadata["digitalAssetSource"])
 
@@ -283,7 +290,7 @@ class Test(TestCase):
             "",An amazing description,d:\\js\\3\\1\\evid0001.pdf,9584816fad8b38a8057a4bb90d5998b8679e6f7652bbdc71fc6a9d07f73624fc"""
         data_set = pd.read_csv(StringIO(csv_data))
         for index, row in data_set.iterrows():
-            metadata = metadata_creator.create_intermediate_metadata_dict(True, row, self.args, {})
+            metadata = self.create_metadata(True, row)
             mock_title_and_description.assert_not_called()
             self.assertEqual("Born Digital", metadata["digitalAssetSource"])
 
