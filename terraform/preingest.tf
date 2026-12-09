@@ -40,7 +40,7 @@ locals {
     }
 
     ad_hoc = {
-      source_name                                  = lower(local.adhoc)
+      source_name                                  = lower(local.ss_map.adhoc)
       copy_source_bucket_arn                       = "arn:aws:s3:::${local.adhoc_bucket_name}"
       aggregator_secondary_grouping_window_seconds = 600
       delete_from_source                           = true
@@ -65,7 +65,7 @@ locals {
         topic_arn     = module.tre_config.terraform_config[local.tre_environment_name]["da_eventbus"],
         filter_policy = templatefile("${path.module}/templates/sns/tre_live_stream_filter_policy.json.tpl", {})
       } : null
-      source_name            = lower(local.courtdoc)
+      source_name            = lower(local.ss_map.courtdoc)
       bucket_kms_arn         = module.tre_config.terraform_config["${local.tre_environment_name}_s3_common_kms_arn"]
       copy_source_bucket_arn = module.tre_config.terraform_config[local.tre_environment_name]["s3_common_bucket_arn"]
       importer_lambda = {

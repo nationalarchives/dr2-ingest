@@ -104,12 +104,14 @@ locals {
     { id = "expire-current-versions", status = "Enabled", expiration = { days = 29 } },
     { id = "expire-object-delete-marker", status = "Enabled", expiration = { expired_object_delete_marker = true } }
   ]))
-  source_systems = ["TDR", "COURTDOC", "ADHOC", "DRI", "DEFAULT"]
-  default        = local.source_systems[index(local.source_systems, "DEFAULT")]
-  tdr            = local.source_systems[index(local.source_systems, "TDR")]
-  adhoc          = local.source_systems[index(local.source_systems, "ADHOC")]
-  courtdoc       = local.source_systems[index(local.source_systems, "COURTDOC")]
-  dri            = local.source_systems[index(local.source_systems, "DRI")]
+  ss_map = {
+    adhoc    = "ADHOC"
+    courtdoc = "COURTDOC"
+    default  = "DEFAULT"
+    dri      = "DRI"
+    tdr      = "TDR"
+  }
+  source_systems = values(local.ss_map)
 
   flow_control_configs = {
     intg = {
@@ -117,7 +119,7 @@ locals {
       enabled        = true,
       sourceSystems = [
         {
-          systemName       = local.default
+          systemName       = local.ss_map.default
           reservedChannels = 0
           probability      = 100
         }
@@ -128,12 +130,12 @@ locals {
       enabled        = true,
       sourceSystems = [
         {
-          systemName       = local.dri
+          systemName       = local.ss_map.dri
           reservedChannels = 0
           probability      = 1
         },
         {
-          systemName       = local.default
+          systemName       = local.ss_map.default
           reservedChannels = 1
           probability      = 99
         }
@@ -144,7 +146,7 @@ locals {
       enabled        = true,
       sourceSystems = [
         {
-          systemName       = local.default
+          systemName       = local.ss_map.default
           reservedChannels = 0
           probability      = 100
         }
