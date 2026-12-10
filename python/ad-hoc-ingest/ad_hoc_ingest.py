@@ -20,6 +20,7 @@ import message_printer as mp
 import metadata_creator
 import version_check
 from ingest_config import aws_config, field_mapping
+from time import perf_counter
 
 
 def validate_arguments(args):
@@ -51,6 +52,9 @@ def upload_files(output_file, account_number, args):
     upload_data_set = pd.read_csv(output_file, dtype=str, keep_default_na=False)
     total = len(upload_data_set)
     grouped_data_set = upload_data_set.groupby("FileReference")
+    largest_file_in_bytes = 0
+    total_file_bytes_uploaded = 0
+    upload_start_time = perf_counter()
 
     for counter, (_, rows) in enumerate(grouped_data_set):
         asset_id = rows.iloc[0]["UUID"]
@@ -61,7 +65,11 @@ def upload_files(output_file, account_number, args):
                 file_id = row["fileId"]
                 client_side_path = row["ClientSideOriginalFilepath"]
                 try:
-                    aws_interactions.upload_file(asset_id, bucket, file_id, metadata_creator.get_absolute_file_path(args.input, client_side_path))
+                    absolute_file_path = metadata_creator.get_absolute_file_path(args.input, client_side_path)
+                    aws_interactions.upload_file(asset_id, bucket, file_id, absolute_file_path)
+                    bytes_uploaded = os.path.getsize(absolute_file_path)
+                    largest_file_in_bytes = bytes_uploaded if bytes_uploaded > largest_file_in_bytes else largest_file_in_bytes
+                    total_file_bytes_uploaded += bytes_uploaded
                 except ClientError as client_error:
                     message = f"terminating at file: '{file_id}' from location: '{client_side_path}'"
                     handle_error(client_error, attempt, message)
@@ -70,13 +78,27 @@ def upload_files(output_file, account_number, args):
             if upload_failed:
                 continue
             try:
+                mp.print_progress("Uploading metadata")
                 aws_interactions.upload_metadata(asset_id, bucket, metadata)
+
+                mp.print_progress("Sending message to SQS")
                 aws_interactions.send_sqs_message(asset_id, bucket, queue_url)
                 break
             except ClientError as client_error:
                 message = f"error for asset {asset_id}"
                 handle_error(client_error, attempt, message)
             mp.print_progress(f"Uploaded {counter} of {total}")
+
+    elapsed_time_secs = perf_counter() - upload_start_time
+    minutes, seconds = divmod(elapsed_time_secs, 60)
+    total_file_upload_rate_mbps = total_file_bytes_uploaded * 8 / elapsed_time_secs / 1_000_000
+    total_file_megabytes_uploaded = f"{total_file_bytes_uploaded / 1_048_576:.2f} MB"
+    mp.print_message(
+        f"""Uploading of files has completed; task took {int(minutes)} minutes and {seconds:.2f} seconds.
+{total_file_megabytes_uploaded} of files uploaded at a rate of {total_file_upload_rate_mbps} Mbps.
+Largest file was {largest_file_in_bytes / 1_048_576:.2f} MB."""
+    )
+
 
 def upload_files_to_ingest_bucket(data_set, args, is_upstream_valid, description_override):
     data_set: pandas.DataFrame
