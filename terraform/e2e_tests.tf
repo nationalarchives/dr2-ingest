@@ -28,20 +28,20 @@ module "dr2_e2e_tests_policy" {
     input_bucket_name                  = local.ingest_raw_cache_bucket_name
     adhoc_input_bucket_name            = local.adhoc_bucket_name
     dri_input_bucket_name              = local.dri_migration_bucket_name
-    copy_files_from_tdr_queue          = module.preingest["tdr"].importer_sqs.sqs_arn
-    judgment_input_queue               = module.preingest["court_document"].importer_sqs.sqs_arn
-    adhoc_import_queue                 = module.preingest["ad_hoc"].importer_sqs.sqs_arn
-    dri_import_queue                   = module.preingest["dri"].importer_sqs.sqs_arn
-    preingest_sfn_arn                  = module.preingest["tdr"].preingest_sfn_arn
-    dynamo_db_lock_table_arn           = module.ingest_lock_table.table_arn
+    copy_files_from_tdr_queue          = local.preingest_tdr_module.importer_sqs.sqs_arn
+    judgment_input_queue               = local.preingest_court_doc_module.importer_sqs.sqs_arn
+    adhoc_import_queue                 = local.preingest_ad_hoc_module.importer_sqs.sqs_arn
+    dri_import_queue                   = local.preingest_dri_module.importer_sqs.sqs_arn
+    preingest_sfn_arn                  = local.preingest_tdr_module.preingest_sfn_arn
+    dynamo_db_lock_table_arn           = module.ingest.lock_table_arn
     external_notifications_log_group   = aws_cloudwatch_log_group.external_notification_log_group.arn
-    copy_files_from_tdr_log_group      = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${module.preingest["tdr"].importer_lambda.function_name}"
-    copy_files_from_adhoc_log_group    = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${module.preingest["ad_hoc"].importer_lambda.function_name}"
-    copy_files_from_dri_log_group      = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${module.preingest["dri"].importer_lambda.function_name}"
-    copy_files_from_courtdoc_log_group = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${module.preingest["court_document"].importer_lambda.function_name}"
+    copy_files_from_tdr_log_group      = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.preingest_tdr_module.importer_lambda.function_name}"
+    copy_files_from_adhoc_log_group    = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.preingest_ad_hoc_module.importer_lambda.function_name}"
+    copy_files_from_dri_log_group      = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.preingest_dri_module.importer_lambda.function_name}"
+    copy_files_from_courtdoc_log_group = "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.preingest_court_doc_module.importer_lambda.function_name}"
     ingest_sfn_name                    = local.ingest_step_function_name
     account_id                         = data.aws_caller_identity.current.account_id
     raw_cache_bucket_name              = local.ingest_raw_cache_bucket_name
-    flow_control_lambda_arn            = module.dr2_ingest_flow_control_lambda.lambda_arn
+    flow_control_lambda_arn            = module.ingest.flow_control_lambda_arn
   })
 }

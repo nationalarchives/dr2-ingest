@@ -25,11 +25,11 @@ module "pause_ingest_lambda" {
   }
   plaintext_env_vars = {
     TRIGGER_ARNS = jsonencode([
-      module.preingest["tdr"].aggregator_sqs.sqs_arn,
-      module.preingest["dri"].aggregator_sqs.sqs_arn,
-      module.preingest["ad_hoc"].aggregator_sqs.sqs_arn,
-      module.preingest["court_document"].aggregator_sqs.sqs_arn,
-      module.ingest_find_existing_asset_queue.sqs_arn
+      local.preingest_ad_hoc_module.aggregator_sqs.sqs_arn,
+      local.preingest_court_doc_module.aggregator_sqs.sqs_arn,
+      local.preingest_dri_module.aggregator_sqs.sqs_arn,
+      local.preingest_tdr_module.aggregator_sqs.sqs_arn,
+      module.ingest.ingest_find_existing_asset_queue_sqs_arn
     ])
     ENVIRONMENT = local.environment
   }
@@ -45,4 +45,3 @@ module "pause_ingest_checker_cloudwatch_event" {
   schedule                = "cron(0 7-18 ? * MON-FRI *)"
   lambda_event_target_arn = "arn:aws:lambda:eu-west-2:${data.aws_caller_identity.current.account_id}:function:${local.pause_ingest}"
 }
-

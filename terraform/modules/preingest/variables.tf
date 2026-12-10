@@ -2,6 +2,8 @@ variable "environment" {}
 
 variable "ingest_step_function_name" {}
 
+variable "ingest_sfn_arn" {}
+
 variable "source_name" {
   validation {
     condition     = var.source_name == lower(var.source_name)
@@ -105,3 +107,5 @@ variable "code_deploy_bucket" {}
 variable "slack_api_destination_arn" {}
 
 variable "general_notifications_channel_id" {}
+
+variable "dri_migration_bucket_name" {}
