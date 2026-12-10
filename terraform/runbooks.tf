@@ -74,6 +74,6 @@ module "kickstart_ingest_flow_control_policy" {
   source = "git::https://github.com/nationalarchives/da-terraform-modules//iam_policy"
   name   = "${local.environment}-dr2-runbooks-kickstart-ingest-flow-control-policy"
   policy_string = templatefile("${path.module}/templates/iam_policy/runbooks_invoke_lambda_policy.json.tpl", {
-    lambda_arn = module.dr2_ingest_flow_control_lambda.lambda_arn
+    lambda_arn = module.ingest.flow_control_lambda_arn
   })
 }

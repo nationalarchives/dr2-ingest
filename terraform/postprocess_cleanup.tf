@@ -37,9 +37,9 @@ module "cleanup_handler_lambda" {
     "${local.cleanup_lambda_name}-policy" = templatefile("./templates/iam_policy/cleanup_lambda_policy.json.tpl", {
       account_id         = data.aws_caller_identity.current.account_id
       lambda_name        = local.cleanup_lambda_name
-      bucket_name        = module.ingest_raw_cache_bucket.s3_bucket_name
+      bucket_name        = local.ingest_raw_cache_bucket_name
       region_name        = local.aws_region_name
-      dynamodb_table_arn = module.files_table.table_arn
+      dynamodb_table_arn = module.ingest.files_table_arn
       index_name         = local.files_table_batch_parent_global_secondary_index_name
       sqs_queue_arn      = local.sqs_queue_arn
     })

@@ -1,6 +1,7 @@
 locals {
-  object_store_bucket_name = "prod-daobjectstore"
-  pa_source_bucket         = local.environment == "intg" ? "dev-pa-transfer" : "${local.environment}-pa-transfer"
+  dri_migration_bucket_name = "${local.environment}-dr2-ingest-dri-migration-cache"
+  object_store_bucket_name  = "prod-daobjectstore"
+  pa_source_bucket          = local.environment == "intg" ? "dev-pa-transfer" : "${local.environment}-pa-transfer"
   preingest_sources = {
     tdr = {
       sns_topic_subscription = {
@@ -94,18 +95,20 @@ module "preingest" {
   code_deploy_bucket                           = "mgmt-dp-code-deploy"
   copy_source_bucket_arn                       = each.value.copy_source_bucket_arn
   delete_from_source                           = lookup(each.value, "delete_from_source", false)
+  dri_migration_bucket_name                    = local.dri_migration_bucket_name
   environment                                  = local.environment
   general_notifications_channel_id             = local.general_notifications_channel_id
   importer_lambda                              = lookup(each.value, "importer_lambda", {})
 
   ingest_lock = {
     group_id_gsi_name = local.ingest_lock_table_group_id_gsi_name
-    table_arn         = module.ingest_lock_table.table_arn
+    table_arn         = module.ingest.lock_table_arn
     table_name        = local.ingest_lock_dynamo_table_name
   }
 
   ingest_raw_cache_bucket_name = local.ingest_raw_cache_bucket_name
   ingest_step_function_name    = local.ingest_step_function_name
+  ingest_sfn_arn               = local.ingest_sfn_arn
   lambda_code_version          = var.lambda_code_version
   notifications_topic_arn      = module.dr2_notifications_sns.sns_arn
   package_builder_lambda = lookup(each.value, "package_builder_lambda", {

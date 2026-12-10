@@ -7,11 +7,9 @@ locals {
   aggregator_queue_arn                         = "arn:aws:sqs:eu-west-2:${data.aws_caller_identity.current.account_id}:${local.aggregator_name}"
   package_builder_lambda_name                  = "${local.preingest_name}-package-builder"
   preingest_sfn_arn                            = "arn:aws:states:eu-west-2:${data.aws_caller_identity.current.account_id}:stateMachine:${local.preingest_name}"
-  ingest_sfn_arn                               = "arn:aws:states:eu-west-2:${data.aws_caller_identity.current.account_id}:stateMachine:${var.ingest_step_function_name}"
   java_runtime                                 = "java21"
   architecture_arm64                           = "arm64"
   java_lambda_memory_size                      = 512
-  java_timeout_seconds                         = 180
   aggregator_primary_grouping_window_seconds   = var.aggregator_primary_grouping_window_seconds # How long the SQS Poller waits before invoking the Lambda after receiving the first message. Defaults to <=300 for Lambda.
   aggregator_lambda_timeout_seconds            = var.aggregator_lambda.timeout                  # <=900 for Lambda.
   aggregator_secondary_grouping_window_seconds = var.aggregator_secondary_grouping_window_seconds
@@ -88,7 +86,7 @@ module "create_lambda_alias" {
 module "dr2_preingest_step_function" {
   source = "git::https://github.com/nationalarchives/da-terraform-modules//sfn"
   step_function_definition = templatefile("${path.module}/templates/preingest_sfn_definition.json.tpl", {
-    ingest_step_function_arn    = local.ingest_sfn_arn
+    ingest_step_function_arn    = var.ingest_sfn_arn
     account_id                  = data.aws_caller_identity.current.account_id
     package_builder_lambda_name = local.package_builder_lambda_name
     retry_statement             = jsonencode([{ ErrorEquals = ["States.ALL"], IntervalSeconds = 2, MaxAttempts = 6, BackoffRate = 2, JitterStrategy = "FULL" }])
@@ -105,7 +103,7 @@ module "dr2_preingest_step_function_policy" {
   source = "git::https://github.com/nationalarchives/da-terraform-modules//iam_policy"
   name   = "${local.preingest_name}-step-function-policy"
   policy_string = templatefile("${path.module}/templates/preingest_step_function_policy.json.tpl", {
-    ingest_step_function_arn    = local.ingest_sfn_arn
+    ingest_step_function_arn    = var.ingest_sfn_arn
     account_id                  = data.aws_caller_identity.current.account_id
     package_builder_lambda_name = local.package_builder_lambda_name
   })

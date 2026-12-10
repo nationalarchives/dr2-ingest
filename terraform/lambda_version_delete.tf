@@ -28,25 +28,18 @@ module "dr2_delete_lambda_version_lambda" {
       account_id  = data.aws_caller_identity.current.account_id,
       lambda_name = local.delete_lambda_version_name,
       lambdas_to_delete = jsonencode(flatten([
-        for l in [
-          module.dr2_ingest_mapper_lambda.lambda_function,
-          module.dr2_ingest_validate_generic_ingest_inputs_lambda.lambda_function,
-          module.ingest_find_existing_asset.lambda_function,
-          module.dr2_ingest_asset_opex_creator_lambda.lambda_function,
-          module.dr2_ingest_folder_opex_creator_lambda.lambda_function,
-          module.dr2_ingest_parent_folder_opex_creator_lambda.lambda_function,
-          module.dr2_ingest_asset_reconciler_lambda.lambda_function,
-          module.dr2_ingest_flow_control_lambda.lambda_function,
-          module.dr2_ingest_upsert_archive_folders_lambda.lambda_function,
-          module.dr2_ingest_start_workflow_lambda.lambda_function,
-          module.dr2_ingest_workflow_monitor_lambda.lambda_function,
-          module.preingest["cc_restore"].package_builder_lambda,
-          module.preingest["dri"].package_builder_lambda,
-          module.preingest["tdr"].package_builder_lambda,
-          module.preingest["ad_hoc"].package_builder_lambda,
-          module.preingest["court_document"].package_builder_lambda,
-          module.preingest["pa"].package_builder_lambda
-        ] : ["${l.arn}:*", l.arn]
+        for l in concat(
+          flatten(
+            [for name, lambda in module.ingest.step_function_lambdas : lambda.lambda_function]
+            ), [
+            local.preingest_cc_restore_module.package_builder_lambda,
+            local.preingest_dri_module.package_builder_lambda,
+            local.preingest_tdr_module.package_builder_lambda,
+            local.preingest_ad_hoc_module.package_builder_lambda,
+            local.preingest_court_doc_module.package_builder_lambda,
+            local.preingest_pa_module.package_builder_lambda
+          ]
+        ) : ["${l.arn}:*", l.arn]
       ]))
     })
   }

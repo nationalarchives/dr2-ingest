@@ -88,12 +88,12 @@ HCL Language Support: https://plugins.jetbrains.com/plugin/7808-hashicorp-terraf
       * If you are creating a Lambda, add its arn to the `deploy_lambda_policy` module in the `deploy_roles.tf` file at the root of this project
    2. Add/update an IAM policy, depending on the change you are making
    3. If what you've created is part of a step function (e.g. a lambda):
-      1. add it to the step function's module in the `common.tf`
-      2. add it to the step function's policy module in the `common.tf`
+      1. add it to the step function's module in the `ingest.tf`
+      2. add it to the step function's policy module in the `ingest.tf`
       3. add it to the step function's `json.tpl` file in the `iam_policy` folder
       4. add it to the step function's `json.tpl` file in the `sfn` folder
-   4. If item created needs a KMS key, add it to the `dr2_kms_key` module in the `common.tf` file
-   5. If this is a lambda which needs to be added to the ingest dashboard, add the lambda name to `local.dashboard_lambdas` in `common.tf`
+   4. If item created needs a KMS key, add it to the `dr2_kms_key` module in the `ingest.tf` file
+   5. If this is a lambda which needs to be added to the ingest dashboard, add the lambda name to `local.dashboard_lambdas` in `ingest.tf`
 
 8. (Optional) To quickly validate the changes you made, run
    ```
