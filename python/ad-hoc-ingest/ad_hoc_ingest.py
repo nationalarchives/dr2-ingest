@@ -54,7 +54,7 @@ def upload_files(output_file, account_number, args):
     grouped_data_set = upload_data_set.groupby("FileReference")
     largest_file_in_bytes = 0
     total_file_bytes_uploaded = 0
-    upload_started = perf_counter()
+    upload_start_time = perf_counter()
 
     for counter, (_, rows) in enumerate(grouped_data_set):
         asset_id = rows.iloc[0]["UUID"]
@@ -65,9 +65,9 @@ def upload_files(output_file, account_number, args):
                 file_id = row["fileId"]
                 client_side_path = row["ClientSideOriginalFilepath"]
                 try:
-                    get_absolute_file_path = metadata_creator.get_absolute_file_path(args.input, client_side_path)
-                    aws_interactions.upload_file(asset_id, bucket, file_id, get_absolute_file_path)
-                    bytes_uploaded = os.path.getsize(get_absolute_file_path)
+                    absolute_file_path = metadata_creator.get_absolute_file_path(args.input, client_side_path)
+                    aws_interactions.upload_file(asset_id, bucket, file_id, absolute_file_path)
+                    bytes_uploaded = os.path.getsize(absolute_file_path)
                     largest_file_in_bytes = bytes_uploaded if bytes_uploaded > largest_file_in_bytes else largest_file_in_bytes
                     total_file_bytes_uploaded += bytes_uploaded
                 except ClientError as client_error:
@@ -89,11 +89,11 @@ def upload_files(output_file, account_number, args):
                 handle_error(client_error, attempt, message)
             mp.print_progress(f"Uploaded {counter} of {total}")
 
-    elapsed_time_secs = perf_counter() - upload_started
+    elapsed_time_secs = perf_counter() - upload_start_time
     minutes, seconds = divmod(elapsed_time_secs, 60)
     total_file_upload_rate_mbps = total_file_bytes_uploaded * 8 / elapsed_time_secs / 1_000_000
     total_file_megabytes_uploaded = f"{total_file_bytes_uploaded / 1_000_000:.2f} MB"
-    mp.print_progress(
+    mp.print_message(
         f"""Uploading of files has completed; task took {int(minutes)} minutes and {seconds:.2f} seconds.
 {total_file_megabytes_uploaded} of files uploaded at a rate of {total_file_upload_rate_mbps} Mbps.
 Largest file was {largest_file_in_bytes / 1_000_000:.2f} MB."""
