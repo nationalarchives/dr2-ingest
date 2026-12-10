@@ -6,9 +6,8 @@ from pathlib import Path, PureWindowsPath, PurePosixPath
 import discovery_client
 from ingest_config import field_mapping
 
-def create_intermediate_metadata_dict(description_override, row, args):
+def create_intermediate_metadata_dict(description_override, row, args, catalogue_ref, metadata_uuid):
     source_system = args.source_system
-    catalogue_ref = row[field_mapping(source_system).catalogue_reference_field].strip()
     file_path = row[field_mapping(source_system).file_name_field].strip()
     if not description_override:
         collection_info = discovery_client.get_title_and_description(catalogue_ref)
@@ -29,7 +28,6 @@ def create_intermediate_metadata_dict(description_override, row, args):
     series_end_index = 2 if source_system == "PA" else 1
     series = "/".join(catalogue_ref.split("/")[0:series_end_index]).strip()
     iaid = row["calm_ref"] if row.get("calm_ref", "").strip() != "" else discovery_iaid
-    metadata_uuid = str(uuid.uuid4())
     metadata = {"Series": series, "UUID": metadata_uuid, "fileId": str(uuid.uuid4()),
                 "description": description_to_use, "Filename": get_filename_from_cross_platform_path(file_path),
                 "FileReference": catalogue_ref.removeprefix(series).strip().removeprefix("/").strip(),
