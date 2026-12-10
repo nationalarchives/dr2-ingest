@@ -42,6 +42,32 @@ class Test(TestCase):
     def tearDown(self):
         shutil.rmtree(self.test_dir)
 
+    def test_write_intermediate_csv_reuses_asset_uuid_for_matching_catalogue_references(self):
+        data_set = pd.DataFrame(
+            [
+                ["JS 8/3", "Description one", "one.pdf", "checksum-one"],
+                ["JS 8/3", "Description two", "two.pdf", "checksum-two"],
+                ["JS 8/4", "Description three", "three.pdf", "checksum-three"],
+            ],
+            columns=["catRef", "description", "fileName", "checksum"],
+        )
+        args = SimpleNamespace(
+            source_system="ADHOC",
+            input=os.path.join(self.test_dir, "input.csv"),
+            dry_run=True,
+        )
+        output_file = os.path.join(self.test_dir, "intermediate.csv")
+
+        is_valid, row_count = ad_hoc_ingest.write_intermediate_csv(
+            args, data_set, True, True, output_file
+        )
+
+        metadata = pd.read_csv(output_file, dtype=str)
+        self.assertTrue(is_valid)
+        self.assertEqual(3, row_count)
+        self.assertEqual(metadata.loc[0, "UUID"], metadata.loc[1, "UUID"])
+        self.assertNotEqual(metadata.loc[0, "UUID"], metadata.loc[2, "UUID"])
+
     def test_validate_arguments_should_error_when_the_input_file_does_not_exist(self):
         args = argparse.Namespace(input='non_existent_file.csv', environment='not_prod', dry_run='True')
         with self.assertRaises(Exception) as e:
