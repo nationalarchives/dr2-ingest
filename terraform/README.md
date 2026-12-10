@@ -116,10 +116,10 @@ HCL Language Support: https://plugins.jetbrains.com/plugin/7808-hashicorp-terraf
 
 ### Adding preingest modules
 
-If new preingest module is created policy is not automatically assigned.
+If a new preingest module is created, the step function policy is not automatically assigned. You must
 
 1. Update the ingest_step_function_policy in dr2-ingest/terraform/common.tf by adding the new preingest module.
-Example: preingest_court_document_step_function_arn        = module.court_document_preingest.preingest_sfn_arn
+Example: preingest_court_document_step_function_arn        = module.preingest["court_document"].preingest_sfn_arn
 
 2. Update template file dr2-ingest/terraform/templates/iam_policy/ingest_step_function_policy.json.tpl with the same arn.
 
