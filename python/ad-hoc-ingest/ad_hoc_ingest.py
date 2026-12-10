@@ -92,11 +92,11 @@ def upload_files(output_file, account_number, args):
     elapsed_time_secs = perf_counter() - upload_start_time
     minutes, seconds = divmod(elapsed_time_secs, 60)
     total_file_upload_rate_mbps = total_file_bytes_uploaded * 8 / elapsed_time_secs / 1_000_000
-    total_file_megabytes_uploaded = f"{total_file_bytes_uploaded / 1_000_000:.2f} MB"
+    total_file_megabytes_uploaded = f"{total_file_bytes_uploaded / 1_048_576:.2f} MB"
     mp.print_message(
         f"""Uploading of files has completed; task took {int(minutes)} minutes and {seconds:.2f} seconds.
 {total_file_megabytes_uploaded} of files uploaded at a rate of {total_file_upload_rate_mbps} Mbps.
-Largest file was {largest_file_in_bytes / 1_000_000:.2f} MB."""
+Largest file was {largest_file_in_bytes / 1_048_576:.2f} MB."""
     )
 
 
