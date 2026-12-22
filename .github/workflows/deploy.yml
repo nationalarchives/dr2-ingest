@@ -76,7 +76,7 @@ jobs:
         if: failure()
         env:
           MESSAGE: |
-            :alert-noflash-slow: Terraform plan has failed for $TO_DEPLOY
+            :alert-noflash-slow: Terraform plan has failed for ${{ github.event.inputs.to-deploy }}
             <https://github.com/nationalarchives/dr2-ingest/actions/runs/${{ github.run_id }}|View the logs>
   terraform_apply:
     permissions:
